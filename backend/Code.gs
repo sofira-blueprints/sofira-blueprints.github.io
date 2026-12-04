@@ -25,7 +25,8 @@ const CONFIG = {
   WHATSAPP_LINK: "https://wa.me/2347012432052",
   CALENDAR_ID: "primary",            // or the ID of a dedicated "Client calls" calendar
   TIMEZONE: "Africa/Lagos",          // your time zone
-  WORK_DAYS: [1, 2, 3, 4, 5],        // 0 = Sunday … 6 = Saturday (must match config.js)
+  WORK_DAYS: [0, 1, 2, 3, 4, 5, 6],  // 0 = Sunday … 6 = Saturday (must match config.js)
+  OWNER_REMINDER_MINUTES: 30,        // you get a reminder email this long before each call
   DAY_START_HOUR: 9,
   DAY_END_HOUR: 18,
   MIN_NOTICE_HOURS: 12,
@@ -34,7 +35,7 @@ const CONFIG = {
 };
 
 const SHEETS = {
-  Bookings: ["Received", "Status", "Name", "Email", "Company", "Phone / WhatsApp", "Call type", "Start (your time)", "Start (client time)", "Client time zone", "Duration (min)", "Website", "Platform", "Goals", "Meeting link", "Event ID", "Reminder 24h sent", "Reminder 1h sent", "Start ISO", "Page"],
+  Bookings: ["Received", "Status", "Name", "Email", "Company", "Phone / WhatsApp", "Call type", "Start (your time)", "Start (client time)", "Client time zone", "Duration (min)", "Website", "Platform", "Goals", "Meeting link", "Event ID", "Reminder 24h sent", "Reminder 1h sent", "Start ISO", "Page", "Your 30-min reminder sent"],
   Messages: ["Received", "Status", "Name", "Email", "Topic", "Preferred reply", "Phone / WhatsApp", "Message", "Client time zone", "Client local time", "Page"],
   Subscribers: ["Subscribed", "Email", "Time zone", "Page"]
 };
@@ -52,7 +53,7 @@ function setup() {
   });
   const def = ss.getSheetByName("Sheet1"); if (def && ss.getSheets().length > 1) ss.deleteSheet(def);
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "sendReminders") ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger("sendReminders").timeBased().everyMinutes(15).create();
+  ScriptApp.newTrigger("sendReminders").timeBased().everyMinutes(5).create();
   Logger.log("Setup complete. Now deploy as a Web app (see SETUP.md).");
 }
 
@@ -126,12 +127,12 @@ function handleBooking(d) {
       start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() },
       attendees: [{ email: d.email, displayName: d.name }],
       conferenceData: { createRequest: { requestId: Utilities.getUuid(), conferenceSolutionKey: { type: "hangoutsMeet" } } },
-      reminders: { useDefault: false, overrides: [{ method: "email", minutes: 1440 }, { method: "popup", minutes: 60 }, { method: "popup", minutes: 10 }] }
+      reminders: { useDefault: false, overrides: [{ method: "email", minutes: 30 }, { method: "popup", minutes: 30 }, { method: "popup", minutes: 10 }] }
     }, CONFIG.CALENDAR_ID, { conferenceDataVersion: 1, sendUpdates: "all" });
     meetLink = ev.hangoutLink || ""; eventId = ev.id;
   } catch (err) {
     const ev = cal.createEvent(title, start, end, { description: desc + (CONFIG.FALLBACK_MEETING_LINK ? "\n\nJoin: " + CONFIG.FALLBACK_MEETING_LINK : ""), guests: d.email, sendInvites: true });
-    ev.addEmailReminder(1440); ev.addPopupReminder(60);
+    ev.addEmailReminder(30); ev.addPopupReminder(30); ev.addPopupReminder(10);
     eventId = ev.getId(); meetLink = CONFIG.FALLBACK_MEETING_LINK || "";
   }
 
@@ -226,6 +227,18 @@ function sendReminders() {
       MailApp.sendEmail({ to: r[C("Email")], replyTo: CONFIG.OWNER_EMAIL, name: CONFIG.OWNER_NAME + " · " + CONFIG.BRAND, subject: "Starting in about 1 hour: our call at " + Utilities.formatDate(new Date(start), tz, "HH:mm"),
         htmlBody: shell("Starting soon", "<p>Our call starts at <b>" + esc(when) + "</b>.</p><p>Join via " + link + ".</p>") });
       sh.getRange(rowNo, C("Reminder 1h sent") + 1).setValue(new Date());
+    }
+    // Reminder to YOU, about 30 minutes before the call (trigger runs every 5 minutes)
+    if (!r[C("Your 30-min reminder sent")] && until <= (CONFIG.OWNER_REMINDER_MINUTES + 5) * 60e3) {
+      const yours = Utilities.formatDate(new Date(start), CONFIG.TIMEZONE, "EEE d MMM, HH:mm");
+      MailApp.sendEmail({
+        to: CONFIG.OWNER_EMAIL, replyTo: r[C("Email")], name: CONFIG.BRAND + " reminders",
+        subject: "⏰ In " + Math.max(1, Math.round(until / 60000)) + " min: " + r[C("Call type")] + " with " + r[C("Name")],
+        htmlBody: shell("Your call starts soon",
+          table([["Who", esc(r[C("Name")]) + (r[C("Company")] ? " (" + esc(r[C("Company")]) + ")" : "")], ["When", esc(yours) + " (your time)"], ["Their time", esc(when)], ["Call", esc(r[C("Call type")])], ["Join", r[C("Meeting link")] ? "<a href='" + r[C("Meeting link")] + "'>" + r[C("Meeting link")] + "</a>" : "See your Google Calendar"], ["Email", "<a href='mailto:" + esc(r[C("Email")]) + "'>" + esc(r[C("Email")]) + "</a>"], ["WhatsApp / phone", r[C("Phone / WhatsApp")] ? "<a href='https://wa.me/" + String(r[C("Phone / WhatsApp")]).replace(/\D/g, "") + "'>" + esc(r[C("Phone / WhatsApp")]) + "</a>" : ""], ["Website", esc(r[C("Website")])], ["Platform", esc(r[C("Platform")])]]) +
+          "<p><b>What they want to achieve:</b><br>" + esc(r[C("Goals")]).replace(/\n/g, "<br>") + "</p>")
+      });
+      sh.getRange(rowNo, C("Your 30-min reminder sent") + 1).setValue(new Date());
     }
   });
 }

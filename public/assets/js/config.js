@@ -15,7 +15,7 @@ window.SOFIRA_CONFIG = {
   /* Your working hours, in YOUR time zone (Lagos, UTC+1, no daylight saving) */
   ownerTimeZone: "Africa/Lagos",
   ownerUtcOffsetHours: 1,
-  workDays: [1, 2, 3, 4, 5],        // 0 = Sunday … 6 = Saturday
+  workDays: [0, 1, 2, 3, 4, 5, 6],  // 0 = Sunday … 6 = Saturday (all 7 days)
   dayStartHour: 9,                  // first call can start at 09:00 Lagos
   dayEndHour: 18,                   // last call must END by 18:00 Lagos
   minNoticeHours: 12,               // earliest bookable slot from now

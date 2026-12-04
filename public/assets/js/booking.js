@@ -84,7 +84,7 @@
       var ownerToday = dateKey(new Date(), CFG.ownerTimeZone || "Africa/Lagos").split("-").map(Number);
       for (var d = 0; d <= (CFG.bookingWindowDays || 30); d++) {
         var base = new Date(Date.UTC(ownerToday[0], ownerToday[1] - 1, ownerToday[2] + d));
-        if ((CFG.workDays || [1,2,3,4,5]).indexOf(base.getUTCDay()) < 0) continue;
+        if ((CFG.workDays || [0,1,2,3,4,5,6]).indexOf(base.getUTCDay()) < 0) continue;
         for (var m = (CFG.dayStartHour || 9) * 60; m + dur <= (CFG.dayEndHour || 18) * 60; m += 30) {
           var start = Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), 0, m) - off * 3600e3, end = start + dur * 60e3;
           if (start < minStart) continue;

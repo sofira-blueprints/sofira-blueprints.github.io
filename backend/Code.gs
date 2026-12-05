@@ -17,7 +17,7 @@
  */
 
 const CONFIG = {
-  OWNER_EMAIL: "sofirablueprints@gmail.com",
+  OWNER_EMAIL: "sofirablueprint@gmail.com",
   OWNER_NAME: "Sofiat Adedeji",
   BRAND: "Sofira Blueprints",
   SITE_URL: "https://sofira-blueprints.github.io",

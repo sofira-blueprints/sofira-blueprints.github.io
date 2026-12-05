@@ -17,7 +17,7 @@ Messages go to the **Messages** tab and to your inbox (just hit reply), and the 
 
 ## Step 1: Create the Google Sheet
 
-1. Sign in to Google with **sofirablueprints@gmail.com**, the account whose calendar should receive bookings.
+1. Sign in to Google with **sofirablueprint@gmail.com**, the account whose calendar should receive bookings.
 2. Go to <https://sheets.new> and name the sheet **Sofira Blueprints: Leads & Bookings**.
 
 ## Step 2: Add the script

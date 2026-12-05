@@ -9,7 +9,7 @@
 window.SOFIRA_CONFIG = {
   backendUrl: "",
 
-  ownerEmail: "sofirablueprints@gmail.com",
+  ownerEmail: "sofirablueprint@gmail.com",
   whatsapp: "2347012432052",
 
   /* Your working hours, in YOUR time zone (Lagos, UTC+1, no daylight saving) */

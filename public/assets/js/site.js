@@ -362,7 +362,7 @@
       var btn = $("button", f); btn.disabled = true; msg.textContent = "Subscribing…";
       window.sbSend({ type: "subscribe", email: v, page: location.pathname, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })
         .then(function () { msg.textContent = "You're in! Check your inbox for a welcome note."; f.reset(); })
-        .catch(function () { msg.textContent = "Couldn't subscribe right now — email sofirablueprints@gmail.com and I'll add you."; })
+        .catch(function () { msg.textContent = "Couldn't subscribe right now — email sofirablueprint@gmail.com and I'll add you."; })
         .then(function () { btn.disabled = false; });
     });
   });

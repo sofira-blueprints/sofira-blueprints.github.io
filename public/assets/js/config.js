@@ -7,7 +7,7 @@
    with everything pre-filled, so no lead is ever lost.
    ===================================================================== */
 window.SOFIRA_CONFIG = {
-  backendUrl: "",
+  backendUrl: "https://script.google.com/macros/s/AKfycbzB-1KkthuS0LyFfSiD1vfzLJCwcjwPuDFVFGwaFT_akf1kCiMqYC_oShXadguNW08bpw/exec",
 
   ownerEmail: "sofirablueprint@gmail.com",
   whatsapp: "2347012432052",
